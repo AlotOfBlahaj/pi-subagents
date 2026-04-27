@@ -2,6 +2,9 @@
  * agent-runner.ts — Core execution engine: creates sessions, runs agents, collects results.
  */
 
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import type { Model } from "@mariozechner/pi-ai";
 import type { ExtensionContext } from "@mariozechner/pi-coding-agent";
 import {
@@ -171,6 +174,14 @@ export async function runAgent(
 
   // Build prompt extras (memory, skill preloading)
   const extras: PromptExtras = {};
+
+  // Always append global AGENTS.md content
+  try {
+    const globalAgentsPath = join(homedir(), ".pi", "agent", "AGENTS.md");
+    if (existsSync(globalAgentsPath)) {
+      extras.globalAgentsMdContent = readFileSync(globalAgentsPath, "utf-8");
+    }
+  } catch { /* ignore — global AGENTS.md is optional */ }
 
   // Resolve extensions/skills: isolated overrides to false
   const extensions = options.isolated ? false : config.extensions;

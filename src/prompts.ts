@@ -10,6 +10,8 @@ export interface PromptExtras {
   memoryBlock?: string;
   /** Preloaded skill contents to inject. */
   skillBlocks?: { name: string; content: string }[];
+  /** Content of the global AGENTS.md to always append. */
+  globalAgentsMdContent?: string;
 }
 
 /**
@@ -46,6 +48,10 @@ Platform: ${env.platform}`;
   }
   const extrasSuffix = extraSections.length > 0 ? "\n\n" + extraSections.join("\n") : "";
 
+  const globalAgentsMdSuffix = extras?.globalAgentsMdContent
+    ? "\n\n# Global Instructions\n" + extras.globalAgentsMdContent
+    : "";
+
   if (config.promptMode === "append") {
     const identity = parentSystemPrompt || genericBase;
 
@@ -66,7 +72,7 @@ You are operating as a sub-agent invoked to handle a specific task.
       ? `\n\n<agent_instructions>\n${config.systemPrompt}\n</agent_instructions>`
       : "";
 
-    return envBlock + "\n\n<inherited_system_prompt>\n" + identity + "\n</inherited_system_prompt>\n\n" + bridge + customSection + extrasSuffix;
+    return envBlock + "\n\n<inherited_system_prompt>\n" + identity + "\n</inherited_system_prompt>\n\n" + bridge + customSection + extrasSuffix + globalAgentsMdSuffix;
   }
 
   // "replace" mode — env header + the config's full system prompt
@@ -75,7 +81,7 @@ You have been invoked to handle a specific task autonomously.
 
 ${envBlock}`;
 
-  return replaceHeader + "\n\n" + config.systemPrompt + extrasSuffix;
+  return replaceHeader + "\n\n" + config.systemPrompt + extrasSuffix + globalAgentsMdSuffix;
 }
 
 /** Fallback base prompt when parent system prompt is unavailable in append mode. */
